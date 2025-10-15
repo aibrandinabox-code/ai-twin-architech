@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI TWIN ARCHITECH | AIBBA EXCLUSIVE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #3b82f6;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 sm:p-8">
+
+    <div class="max-w-6xl mx-auto bg-white shadow-xl rounded-3xl p-6 sm:p-10 border border-gray-100">
+        <header class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-gray-800 mb-2">AI TWIN ARCHITECH | AIBBA EXCLUSIVE</h1>
+            <p class="text-lg text-gray-500">Your Guide Prompt Builder: Transform your image into multiple high-resolution "twin" concepts.</p>
+        </header>
+
+        <section id="input-form" class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+            <!-- Image Upload -->
+            <div class="col-span-1 md:col-span-1 bg-gray-50 p-4 rounded-xl border border-dashed border-gray-300 flex flex-col items-center justify-center">
+                <label for="image-upload" class="block text-sm font-medium text-gray-700 mb-2 text-center">1. Upload Your Base Photo</label>
+                <input type="file" id="image-upload" accept="image/*" class="hidden" onchange="previewImage(event)">
+                <button onclick="document.getElementById('image-upload').click()" 
+                        class="bg-white border border-gray-300 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-100 transition duration-150 shadow-sm text-sm font-medium">
+                    Choose File
+                </button>
+                <div id="image-preview-container" class="mt-4 w-full h-32 bg-gray-200 rounded-lg overflow-hidden flex items-center justify-center">
+                    <img id="image-preview" class="hidden w-full h-full object-cover" alt="Image Preview">
+                    <span id="preview-text" class="text-gray-500 text-sm">No Image</span>
+                </div>
+            </div>
+            
+            <!-- Style/Concept -->
+            <div class="col-span-1 md:col-span-2">
+                <label for="style" class="block text-sm font-medium text-gray-700 mb-1 flex justify-between items-center">
+                    <span>2. Twin Concept / Style / Niche</span>
+                    <button onclick="brainstormNicheConcepts()" id="brainstorm-button"
+                            class="text-xs bg-purple-100 text-purple-700 px-3 py-1 rounded-full font-semibold hover:bg-purple-200 disabled:opacity-50 transition duration-150 flex items-center">
+                        ✨ Brainstorm Concepts
+                    </button>
+                </label>
+                <input type="text" id="style" value="Ethereal, high-fashion cyberpunk twin in neon-lit Tokyo street" placeholder="e.g., Oil painting, Film noir, Sci-fi armor"
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 mb-4">
+                <p class="text-xs text-gray-500">Describe the **transformation** you want. This will guide the "twin" generation.</p>
+            </div>
+
+            <!-- Number of Images -->
+            <div class="col-span-1 md:col-span-1 flex flex-col justify-end">
+                <label for="image-count" class="block text-sm font-medium text-gray-700 mb-1">3. Number of Images (Max 4)</label>
+                <select id="image-count" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+                    <option value="1">1 Image</option>
+                    <option value="2">2 Images</option>
+                    <option value="3">3 Images</option>
+                    <option value="4">4 Images</option>
+                </select>
+                <button onclick="generatePhotoshoot()" id="generate-button"
+                        class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-6 rounded-lg shadow-md transition duration-200 ease-in-out transform hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50 flex items-center justify-center disabled:opacity-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4 5a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2h-1.586a1 1 0 01-.707-.293l-1.121-1.121A2 2 0 0011.172 3H8.828a2 2 0 00-1.414.586L6.293 6.293A1 1 0 015.586 6H4zm0 2h12v7a1 1 0 01-1 1H5a1 1 0 01-1-1V7zm5 4a3 3 0 100 6 3 3 0 000-6zm3-1a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                    </svg>
+                    Generate Twin Photos
+                </button>
+            </div>
+        </section>
+
+        <hr class="mb-8">
+        
+        <!-- Brainstorming Results Area -->
+        <div id="brainstorm-results" class="hidden mb-8 bg-purple-50 p-5 rounded-xl border border-purple-300 shadow-sm">
+            <h3 class="text-lg font-bold text-purple-800 mb-3">✨ Niche Brainstorm Results</h3>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <h4 class="font-medium text-purple-700 mb-1">Suggested Concepts:</h4>
+                    <ul id="suggestion-list" class="list-disc list-inside text-gray-700 space-y-1 ml-4"></ul>
+                </div>
+                <div>
+                    <h4 class="font-medium text-purple-700 mb-1">High-Value Keywords (Copy/Paste):</h4>
+                    <p id="keywords-output" class="text-sm bg-purple-100 p-2 rounded-lg text-gray-700 break-words"></p>
+                </div>
+            </div>
+        </div>
+
+        <section id="output-area">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Generated Twin Concepts</h2>
+
+            <div id="loading-indicator" class="hidden flex flex-col items-center justify-center p-8 bg-blue-50 rounded-xl">
+                <div class="spinner mb-4"></div>
+                <p class="text-blue-700 font-medium" id="loading-text">Analyzing image and generating professional prompt...</p>
+            </div>
+
+            <div id="result-container" class="hidden">
+                <!-- Detailed Prompt -->
+                <div class="mb-8 bg-yellow-50 p-5 rounded-xl border border-yellow-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-yellow-800 mb-2 flex justify-between items-center">
+                        <span>Generated Guide Prompt (Best Camera/Lens/Settings)</span>
+                        <button onclick="openMoodRefiner()" id="refine-mood-button" class="text-xs bg-yellow-200 text-yellow-800 px-3 py-1 rounded-full font-semibold hover:bg-yellow-300 disabled:opacity-50 transition duration-150 flex items-center">
+                            ✨ Refine Mood
+                        </button>
+                    </h3>
+                    <p id="generated-prompt" class="text-gray-700 whitespace-pre-wrap"></p>
+                </div>
+                
+                <!-- NEW: Mood Refiner Panel -->
+                <div id="mood-refiner-panel" class="hidden mb-8 p-6 bg-gray-100 rounded-xl border border-gray-300">
+                    <h4 class="font-bold text-gray-800 mb-3">Select New Mood / Tone:</h4>
+                    <div class="flex flex-wrap gap-2 mb-4" id="mood-buttons-container">
+                        <!-- Mood buttons will be injected here -->
+                    </div>
+                    <button onclick="applyPromptRefinement()" id="apply-refinement-button"
+                            class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition duration-200 disabled:opacity-50 text-sm">
+                        Apply Refinement and Update Prompt
+                    </button>
+                </div>
+
+                <!-- Image Grid Output -->
+                <div id="image-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Images will be inserted here -->
+                </div>
+            </div>
+
+            <div id="error-message" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mt-4" role="alert">
+                <strong class="font-bold">Error:</strong>
+                <span id="error-detail" class="block sm:inline">Something went wrong during generation. Please try again.</span>
+            </div>
+        </section>
+
+    </div>
+
+    <script type="module">
+        const apiKey = ""; 
+        const PROMPT_MODEL = "gemini-2.5-flash-preview-05-20";
+        const IMAGE_MODEL = "gemini-2.5-flash-image-preview"; 
+
+        // UI Elements
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const loadingText = document.getElementById('loading-text');
+        const resultContainer = document.getElementById('result-container');
+        const generatedPromptDisplay = document.getElementById('generated-prompt');
+        const generateButton = document.getElementById('generate-button');
+        const brainstormButton = document.getElementById('brainstorm-button');
+        const errorMessageDiv = document.getElementById('error-message');
+        const errorDetailSpan = document.getElementById('error-detail');
+        const imageGrid = document.getElementById('image-grid');
+        const brainstormResults = document.getElementById('brainstorm-results');
+        const suggestionList = document.getElementById('suggestion-list');
+        const keywordsOutput = document.getElementById('keywords-output');
+        const moodRefinerPanel = document.getElementById('mood-refiner-panel');
+
+        let base64Image = null; // Store base64 data of the uploaded image
+        let currentDetailedPrompt = ""; // New: Global state for the current prompt
+
+        // --- UI Utility Functions ---
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('image-preview');
+            const previewText = document.getElementById('preview-text');
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    previewText.classList.add('hidden');
+                    // Store the base64 data for the API call (strip prefix for payload)
+                    base64Image = e.target.result.split(',')[1];
+                    // Hide previous Gemini results when a new image is uploaded
+                    brainstormResults.classList.add('hidden'); 
+                    moodRefinerPanel.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.classList.add('hidden');
+                previewText.classList.remove('hidden');
+                base64Image = null;
+            }
+        }
+        window.previewImage = previewImage; 
+
+        function showLoading(message, isBrainstorming = false) {
+            loadingText.textContent = message;
+            loadingIndicator.classList.remove('hidden');
+            generateButton.disabled = true;
+            brainstormButton.disabled = true;
+            errorMessageDiv.classList.add('hidden');
+            if (!isBrainstorming) {
+                 resultContainer.classList.add('hidden');
+            }
+        }
+
+        function hideLoading() {
+            loadingIndicator.classList.add('hidden');
+            generateButton.disabled = false;
+            brainstormButton.disabled = false;
+        }
+
+        // --- API Utility Functions ---
+
+        async function fetchWithRetry(url, options, maxRetries = 3) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) {
+                        return response;
+                    } else if (response.status === 429 && i < maxRetries - 1) {
+                        const delay = Math.pow(2, i) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        continue;
+                    } else {
+                        throw new Error(`API call failed with status ${response.status}: ${await response.text()}`);
+                    }
+                } catch (error) {
+                    if (i === maxRetries - 1) throw error;
+                    const delay = Math.pow(2, i) * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+        
+        // --- LLM FEATURE 1: Brainstorming (Structured JSON Output) ---
+        
+        window.brainstormNicheConcepts = async function() {
+            if (!base64Image) {
+                errorDetailSpan.textContent = "Please upload an image before brainstorming concepts.";
+                errorMessageDiv.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                showLoading("Analyzing image to generate niche concepts...", true);
+
+                const systemPrompt = `You are a creative brainstormer. Your task is to analyze the subject in the provided image and generate highly creative, specific, and professional "twin photoshoot" concepts (niches). Output MUST be valid JSON conforming to the schema.`;
+                const promptText = `Analyze the subject in the image. Generate 4 unique twin photoshoot concepts. Also provide 15 highly relevant, comma-separated photographic keywords (like 'cinematic lighting', '8k resolution', 'anamorphic lens').`;
+
+                const payload = {
+                    contents: [
+                        {
+                            role: "user",
+                            parts: [
+                                { text: promptText },
+                                {
+                                    inlineData: {
+                                        mimeType: document.getElementById('image-upload').files[0].type,
+                                        data: base64Image
+                                    }
+                                }
+                            ]
+                        }
+                    ],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                "suggestions": { 
+                                    "type": "ARRAY", 
+                                    "description": "4 highly creative and specific twin photoshoot concepts/niches based on the image.", 
+                                    "items": { "type": "STRING" } 
+                                },
+                                "keywords": { 
+                                    "type": "STRING", 
+                                    "description": "A comma-separated string of 15 high-value photographic and style keywords." 
+                                }
+                            },
+                            propertyOrdering: ["suggestions", "keywords"]
+                        }
+                    }
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${PROMPT_MODEL}:generateContent?key=${apiKey}`;
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const jsonText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!jsonText) {
+                    throw new Error("Failed to generate concepts. Response was empty.");
+                }
+
+                const parsedJson = JSON.parse(jsonText);
+                
+                // Display results
+                suggestionList.innerHTML = '';
+                parsedJson.suggestions.forEach(suggestion => {
+                    const li = document.createElement('li');
+                    li.textContent = suggestion;
+                    suggestionList.appendChild(li);
+                });
+
+                keywordsOutput.textContent = parsedJson.keywords;
+                brainstormResults.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Brainstorming failed:", error);
+                errorDetailSpan.textContent = `Brainstorming failed: ${error.message}. Please check your image and connection.`;
+                errorMessageDiv.classList.remove('hidden');
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // --- LLM FEATURE 2: Detailed Prompt Generation (VLM to Text) ---
+
+        /**
+         * Step 1: Generate a highly detailed I2I prompt using the Gemini model.
+         */
+        async function generateDetailedPrompt(style) {
+            showLoading("Generating professional, detailed camera/lens guide prompt...");
+            
+            const systemPrompt = `You are a world-class creative director and photographic prompt engineer. Your job is to craft the single best, most detailed, high-resolution photographic prompt (including camera, lens, lighting, and composition details) to transform the subject into a 'twin' of the desired style. The output must be ready for an image generator.`;
+
+            const promptText = `Analyze the subject in the provided image and transform it into a 'twin' concept using the following style/niche: "${style}". Ensure the prompt includes hyper-detailed photographic realism, focusing on: 1. Subject Duplication/Transformation (the twin element), 2. Environment/Set Design, 3. Lighting (e.g., volumetric rim light, softbox), 4. Camera Gear (e.g., 85mm f/1.2, Canon EOS R5), and 5. Post-processing (e.g., cinematic color grade, high dynamic range). Start the output directly with the prompt text.`;
+
+            const payload = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: promptText },
+                            {
+                                inlineData: {
+                                    mimeType: document.getElementById('image-upload').files[0].type,
+                                    data: base64Image
+                                }
+                            }
+                        ]
+                    }
+                ],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${PROMPT_MODEL}:generateContent?key=${apiKey}`;
+
+            const response = await fetchWithRetry(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (!text) {
+                throw new Error("Failed to generate a detailed prompt. Response was empty.");
+            }
+            return text.trim();
+        }
+
+        // --- LLM FEATURE 4 (NEW): Prompt Mood Refinement (Text to Text) ---
+        
+        window.openMoodRefiner = function() {
+            
+            if (currentDetailedPrompt.length < 5) {
+                errorDetailSpan.textContent = "Please generate the initial detailed prompt first.";
+                errorMessageDiv.classList.remove('hidden');
+                return;
+            }
+
+            const container = document.getElementById('mood-buttons-container');
+            
+            if (moodRefinerPanel.classList.contains('hidden')) {
+                moodRefinerPanel.classList.remove('hidden');
+                if (container.innerHTML === '') {
+                    const moods = ["Cinematic & Gritty", "Soft & Ethereal", "Bright & Hyperreal", "Vintage & Nostalgic"];
+                    moods.forEach(mood => {
+                        const btn = document.createElement('button');
+                        btn.textContent = mood;
+                        btn.className = 'mood-button bg-white text-gray-700 px-3 py-1 rounded-full border border-gray-300 hover:bg-gray-200 transition duration-100 text-sm';
+                        btn.setAttribute('data-mood', mood);
+                        btn.onclick = () => selectMood(btn);
+                        container.appendChild(btn);
+                    });
+                }
+            } else {
+                moodRefinerPanel.classList.add('hidden');
+            }
+        }
+
+        let selectedMood = null;
+        function selectMood(button) {
+            document.querySelectorAll('.mood-button').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-green-500', 'bg-green-100');
+            });
+            button.classList.add('ring-2', 'ring-green-500', 'bg-green-100');
+            selectedMood = button.getAttribute('data-mood');
+        }
+
+        window.applyPromptRefinement = async function() {
+            if (!selectedMood || !currentDetailedPrompt) {
+                errorDetailSpan.textContent = "Please select a mood and ensure a prompt has been generated first.";
+                errorMessageDiv.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                showLoading(`Refining prompt for '${selectedMood}' mood...`);
+
+                const systemPrompt = `You are a cinematic language expert. Your task is to rewrite the provided detailed photographic prompt to subtly but powerfully shift the entire mood and tone to match the user's requested style, while retaining all technical details (camera, lens, resolution, twin concept). The output must only be the rewritten prompt text.`;
+                const promptText = `Rewrite the following photographic guide prompt, transforming its emotional mood and atmosphere to be: "${selectedMood}". Original Prompt: ${currentDetailedPrompt}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: promptText }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${PROMPT_MODEL}:generateContent?key=${apiKey}`;
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const newPrompt = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!newPrompt) {
+                    throw new Error("Failed to refine the prompt. Response was empty.");
+                }
+                
+                // Update global state and display
+                currentDetailedPrompt = newPrompt.trim();
+                generatedPromptDisplay.textContent = currentDetailedPrompt;
+                
+                // Hide panel and clear selection
+                moodRefinerPanel.classList.add('hidden');
+                selectedMood = null;
+                document.querySelectorAll('.mood-button').forEach(btn => {
+                    btn.classList.remove('ring-2', 'ring-green-500', 'bg-green-100');
+                });
+
+            } catch (error) {
+                console.error("Prompt refinement failed:", error);
+                errorDetailSpan.textContent = `Prompt refinement failed: ${error.message}`;
+                errorMessageDiv.classList.remove('hidden');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // --- LLM FEATURE 3: Image Generation (I2I) ---
+
+        /**
+         * Step 3: Generate the image using the detailed prompt and the user's image (I2I).
+         */
+        async function generateImageTwin(detailedPrompt, count) {
+            
+            const generatedImages = [];
+            
+            for (let i = 0; i < count; i++) {
+                showLoading(`Generating image ${i + 1} of ${count} from your photo...`);
+
+                const imagePart = {
+                    inlineData: {
+                        mimeType: document.getElementById('image-upload').files[0].type,
+                        data: base64Image
+                    }
+                };
+                
+                // Add minor variation prompt to encourage diverse outputs
+                let variationPrompt = detailedPrompt;
+                if (i > 0) {
+                    const variations = [
+                        " (Slightly warmer color grade)",
+                        " (Change perspective to a Dutch angle)",
+                        " (Focus on the reflective surface details)",
+                        " (Slightly increase depth of field)"
+                    ];
+                    variationPrompt += variations[i % variations.length];
+                }
+
+                const payload = {
+                    contents: [
+                        {
+                            role: "user",
+                            parts: [
+                                imagePart,
+                                { text: variationPrompt }
+                            ]
+                        }
+                    ],
+                    generationConfig: {
+                        responseModalities: ['TEXT', 'IMAGE']
+                    }
+                };
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent?key=${apiKey}`;
+                
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const base64Data = result?.candidates?.[0]?.content?.parts?.find(p => p.inlineData)?.inlineData?.data;
+
+                if (!base64Data) {
+                    console.error("Image generation result:", result);
+                    console.warn(`Image generation failed for iteration ${i + 1}.`); 
+                    continue;
+                }
+                generatedImages.push(`data:image/png;base64,${base64Data}`);
+            }
+            
+            if (generatedImages.length === 0) {
+                 throw new Error("All image generations failed.");
+            }
+            
+            return generatedImages;
+        }
+
+
+        // --- Main Controller ---
+
+        window.generatePhotoshoot = async function() {
+            if (!base64Image) {
+                errorDetailSpan.textContent = "Please upload an image before generating.";
+                errorMessageDiv.classList.remove('hidden');
+                return;
+            }
+            
+            const style = document.getElementById('style').value.trim();
+            const imageCount = parseInt(document.getElementById('image-count').value);
+
+            if (!style) {
+                errorDetailSpan.textContent = "Please enter a Twin Concept / Style / Niche. (Tip: Use the Brainstorm button!)";
+                errorMessageDiv.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                // 1. Generate the detailed prompt (Multi-modal VLM analysis of the image + style)
+                const detailedPrompt = await generateDetailedPrompt(style);
+                currentDetailedPrompt = detailedPrompt; // Store the prompt globally
+                generatedPromptDisplay.textContent = currentDetailedPrompt;
+                moodRefinerPanel.classList.add('hidden'); // Ensure refiner panel is hidden after generation
+
+                // 2. Generate the multiple images (I2I) using the current (potentially refined) prompt
+                const imageURLs = await generateImageTwin(currentDetailedPrompt, imageCount);
+                
+                // 3. Display results
+                imageGrid.innerHTML = '';
+                imageURLs.forEach((url, index) => {
+                    const imgContainer = document.createElement('div');
+                    imgContainer.className = 'w-full aspect-square bg-gray-100 rounded-xl overflow-hidden shadow-xl border-4 border-white ring-4 ring-blue-200 transition duration-300 hover:ring-blue-500';
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.alt = `AI Twin Image ${index + 1}`;
+                    img.className = 'w-full h-full object-cover';
+                    imgContainer.appendChild(img);
+                    imageGrid.appendChild(imgContainer);
+                });
+
+                resultContainer.classList.remove('hidden');
+
+            } catch (error) {
+                console.error("Generation failed:", error);
+                errorDetailSpan.textContent = `A technical error occurred during generation: ${error.message}. Ensure your image is clear and try again.`;
+                errorMessageDiv.classList.remove('hidden');
+            } finally {
+                hideLoading();
+            }
+        }
+    </script>
+</body>
+</html>
